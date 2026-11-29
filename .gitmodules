@@ -14,3 +14,6 @@
 	path = PixelMusic
 	url = git@github.com:iamkroot/PixelMusic.git
 	branch = main
+[submodule "kdeconnect-android"]
+	path = kdeconnect-android
+	url = git@invent.kde.org:network/kdeconnect-android.git
