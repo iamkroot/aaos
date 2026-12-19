@@ -1,6 +1,14 @@
 [tools]
 "gem:fastlane" = "latest"
 
+[tasks.emulator]
+description = "Launch AAOS emulator with curved right cutout"
+dir = "{{cwd}}"
+run = """
+SDK="${ANDROID_HOME:-$HOME/.local/share/Android/Sdk}"
+exec "$SDK/emulator/emulator" -avd "${AVD_NAME:-Automotive_Ultrawide}" "$@"
+"""
+
 [tasks.bundle]
 description = "Build signed release AAB for Android Automotive OS"
 dir = "{{cwd}}"
@@ -10,7 +18,19 @@ if [ ! -f "./gradlew" ]; then
   exit 1
 fi
 TASK="${GRADLE_TASK_BUNDLE:-bundleGmsAutomotiveUniversalRelease}"
-./gradlew --no-daemon "$TASK" "$@"
+./gradlew "$TASK" "$@"
+"""
+
+[tasks.bundle-dev]
+description = "Build release AAB quickly for local iteration (no R8/shrink/lint)"
+dir = "{{cwd}}"
+run = """
+if [ ! -f "./gradlew" ]; then
+  echo "❌ Error: ./gradlew not found in $(pwd). Please run from an app directory (e.g. cd PixelMusic && mise run bundle-dev)."
+  exit 1
+fi
+TASK="${GRADLE_TASK_BUNDLE:-bundleGmsAutomotiveUniversalRelease}"
+./gradlew "$TASK" -Ppixelmusic.disableMinify=true -Ppixelmusic.disableLint=true "$@"
 """
 
 [tasks.apk]
@@ -22,7 +42,19 @@ if [ ! -f "./gradlew" ]; then
   exit 1
 fi
 TASK="${GRADLE_TASK_APK:-assembleGmsAutomotiveUniversalRelease}"
-./gradlew --no-daemon "$TASK" "$@"
+./gradlew "$TASK" "$@"
+"""
+
+[tasks.apk-dev]
+description = "Build release APK quickly for local iteration (no R8/shrink/lint)"
+dir = "{{cwd}}"
+run = """
+if [ ! -f "./gradlew" ]; then
+  echo "❌ Error: ./gradlew not found in $(pwd). Please run from an app directory (e.g. cd PixelMusic && mise run apk-dev)."
+  exit 1
+fi
+TASK="${GRADLE_TASK_APK:-assembleGmsAutomotiveUniversalRelease}"
+./gradlew "$TASK" -Ppixelmusic.disableMinify=true -Ppixelmusic.disableLint=true "$@"
 """
 
 [tasks.bump]
