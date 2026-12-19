@@ -34,7 +34,7 @@ fi
 
 if [[ -z "$AAB_PATH" ]]; then
   # Auto-detect newest release AAB under standard build outputs
-  AAB_PATH=$(find . -maxdepth 6 -type f -path "*/build/outputs/bundle/*Release/*.aab" ! -path "*/intermediates/*" 2>/dev/null | head -n1 || true)
+  AAB_PATH=$(find . -maxdepth 6 -type f -ipath "*/build/outputs/bundle/*release/*.aab" ! -path "*/intermediates/*" 2>/dev/null | head -n1 || true)
 fi
 
 # Fallback default if not detected
@@ -50,7 +50,7 @@ fi
 # 4. Proguard / R8 mapping file (optional)
 MAPPING_PATH="${MAPPING_PATH:-}"
 if [[ -z "$MAPPING_PATH" ]]; then
-  MAPPING_PATH=$(find . -maxdepth 6 -type f -path "*/build/outputs/mapping/*Release/mapping.txt" 2>/dev/null | head -n1 || true)
+  MAPPING_PATH=$(find . -maxdepth 6 -type f -ipath "*/build/outputs/mapping/*release/mapping.txt" 2>/dev/null | head -n1 || true)
 fi
 
 # 5. Detect Service Account credentials
@@ -101,6 +101,7 @@ fastlane supply \
   --skip_upload_changelogs true \
   --skip_upload_images true \
   --skip_upload_screenshots true \
+  --skip_upload_apk true \
   "$@"
 
 echo "✅ Successfully released to '$TRACK' track!"
