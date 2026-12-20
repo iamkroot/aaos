@@ -47,13 +47,7 @@ if [[ ! -f "$AAB_PATH" ]]; then
   exit 1
 fi
 
-# 4. Proguard / R8 mapping file (optional)
-MAPPING_PATH="${MAPPING_PATH:-}"
-if [[ -z "$MAPPING_PATH" ]]; then
-  MAPPING_PATH=$(find . -maxdepth 6 -type f -ipath "*/build/outputs/mapping/*release/mapping.txt" 2>/dev/null | head -n1 || true)
-fi
-
-# 5. Detect Service Account credentials
+# 4. Detect Service Account credentials
 AUTH_ARGS=()
 
 KEY_PATH="${SUPPLY_JSON_KEY:-${PLAY_STORE_JSON_KEY:-${GOOGLE_PLAY_KEY_FILE:-${GOOGLE_APPLICATION_CREDENTIALS:-${SA_KEY_FILE:-}}}}}"
@@ -81,12 +75,6 @@ else
   exit 1
 fi
 
-EXTRA_ARGS=()
-if [[ -n "$MAPPING_PATH" && -f "$MAPPING_PATH" ]]; then
-  echo "📄 Found mapping file: $MAPPING_PATH"
-  EXTRA_ARGS+=(--mapping "$MAPPING_PATH")
-fi
-
 echo "🚀 Uploading to Google Play track '$TRACK'..."
 echo "📦 Package: $PACKAGE_NAME"
 echo "📦 AAB:     $AAB_PATH"
@@ -96,7 +84,6 @@ fastlane supply \
   --track "$TRACK" \
   --aab "$AAB_PATH" \
   "${AUTH_ARGS[@]}" \
-  "${EXTRA_ARGS[@]}" \
   --skip_upload_metadata true \
   --skip_upload_changelogs true \
   --skip_upload_images true \
